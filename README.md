@@ -14,6 +14,17 @@ estão parcialmente implementados; staging/CI (T-018), monitoramento e backups
 (T-019) e a landing com páginas legais (T-020) ainda estão pendentes. Os status
 e critérios completos estão no backlog.
 
+Também estão implementadas, mas ainda sem validação com dados reais, as telas de
+**campeões** (`/campeoes`), **confrontos** (`/matchup`) e **builds salvas**
+(`/builds`, guardadas no navegador até existirem contas), além de uma camada de
+IA que explica confrontos e builds em português. A IA só escreve sobre números já
+calculados, descarta o texto se algum número não bater e volta a um texto sem IA
+se o provedor falhar. Para ativá-la, preencha `ANTHROPIC_API_KEY` no `.env`; sem
+ela o site funciona normalmente com o texto reserva. O motor de análise
+pós-jogo (métricas, benchmark e notas) existe como funções puras e testadas, mas
+ainda não está ligado à coleta da timeline nem a uma tela. O detalhe de cada
+tarefa está na seção 22.4 do documento de requisitos.
+
 O planejamento e a arquitetura estão no
 [documento de requisitos](documentação/Documento%20de%20Requisitos%20%E2%80%93%20Plataforma%20de%20An%C3%A1lise%20de%20League%20of%20Legends%20%281%29.md).
 

@@ -813,7 +813,7 @@ export default function TierListPage() {
             ) : dataStatus === "error" ? (
               <><strong>Não foi possível carregar os dados.</strong> A API da tier list está indisponível. Tente novamente em instantes.</>
             ) : dataMeta?.preliminary ? (
-              <><strong>Prévia preliminar — não é uma tier list confiável.</strong> Dados reais coletados da Riot, mas ainda abaixo do mínimo de {dataMeta.minimumGames ?? 50} partidas por campeão/função. Os tiers e scores são provisórios.</>
+              <><strong>Prévia de desenvolvimento — tiers e pontuações provisórios.</strong> O selo de amostra baixa indica campeões com menos de {dataMeta.minimumGames ?? 50} partidas na função selecionada. A classificação oficial também exige diversidade de campeões elegíveis.</>
             ) : entries.length === 0 ? (
               <><strong>Amostra oficial insuficiente.</strong> Ainda não há campeões com o mínimo de partidas necessário para publicar a classificação.</>
             ) : (

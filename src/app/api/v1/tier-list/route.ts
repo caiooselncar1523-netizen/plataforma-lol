@@ -223,7 +223,7 @@ export async function GET(request: NextRequest): Promise<Response> {
           kda: stat.kda,
           games: stat.games,
           roleRate: stat.roleRate,
-          lowSample: true,
+          lowSample: stat.games < minimumGames,
           difficulty: champion.difficulty,
         };
       });

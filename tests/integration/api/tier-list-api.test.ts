@@ -64,7 +64,7 @@ test("CT-04 filters the champion list and compares official patch scores", async
     { patch: "16.22", computedAt: new Date("2026-11-20T12:00:00Z") },
   ];
   const catalogData = Object.fromEntries(
-    ["Annie", "Olaf", "Galio", "TwistedFate"].map((id, index) => [
+    ["Annie", "Olaf", "Galio", "TwistedFate", "Sona"].map((id, index) => [
       id,
       {
         key: String(index + 1),
@@ -159,5 +159,97 @@ test("CT-04 filters the champion list and compares official patch scores", async
     prisma.matchRecord.findFirst = originalMatchRecordFindFirst;
     prisma.matchSample.findMany = originalMatchSampleFindMany;
     globalThis.fetch = originalFetch;
+  }
+});
+
+test("preliminary tier list flags only champions below the configured game minimum", async () => {
+  const originalChampionStatFindMany = prisma.championStat.findMany;
+  const originalMatchRecordFindMany = prisma.matchRecord.findMany;
+  const originalMatchRecordFindFirst = prisma.matchRecord.findFirst;
+  const originalMatchSampleFindMany = prisma.matchSample.findMany;
+  const originalFetch = globalThis.fetch;
+  const originalMinimumGames = process.env.RIOT_MIN_CHAMPION_GAMES;
+  const champions = [1, 2, 3, 4, 5];
+
+  prisma.championStat.findMany = (async () => []) as typeof originalChampionStatFindMany;
+  prisma.matchRecord.findMany = (async () => [
+    { patch: "16.23" },
+  ]) as typeof originalMatchRecordFindMany;
+  prisma.matchRecord.findFirst = (async () => ({
+    patch: "16.23",
+  })) as typeof originalMatchRecordFindFirst;
+  prisma.matchSample.findMany = (async () =>
+    Array.from({ length: 50 }, (_, index) => ({
+      eloBucket: "ALL",
+      match: {
+        matchId: `match-${index}`,
+        patch: "16.23",
+        participants: champions
+          .filter((championId) => championId !== 1 || index !== 0)
+          .map((championId) => ({
+            championId,
+            championKey: `Champion${championId}`,
+            role: "MID",
+            won: championId % 2 === 0,
+            kills: championId,
+            deaths: 2,
+            assists: 3,
+          })),
+        bans: [],
+      },
+    }))) as unknown as typeof originalMatchSampleFindMany;
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith("/api/versions.json")) {
+      return Response.json(["16.23.1"]);
+    }
+    return Response.json({
+      data: Object.fromEntries(
+        champions.map((championId) => [
+          `Champion${championId}`,
+          {
+            key: String(championId),
+            id: `Champion${championId}`,
+            name: `Champion${championId}`,
+            info: { difficulty: 4 },
+          },
+        ]),
+      ),
+    });
+  };
+  process.env.RIOT_MIN_CHAMPION_GAMES = "50";
+
+  try {
+    const response = await GET(
+      new NextRequest(
+        "http://localhost/api/v1/tier-list?regiao=br&elo=all&funcao=mid&amostra=preliminar",
+      ),
+    );
+    const body = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(body.data.length, champions.length);
+    assert.equal(
+      body.data.filter((entry: { lowSample: boolean }) => entry.lowSample)
+        .length,
+      1,
+    );
+    assert.ok(
+      body.data.every(
+        (entry: { games: number; lowSample: boolean }) =>
+          entry.lowSample === (entry.games < 50),
+      ),
+    );
+  } finally {
+    prisma.championStat.findMany = originalChampionStatFindMany;
+    prisma.matchRecord.findMany = originalMatchRecordFindMany;
+    prisma.matchRecord.findFirst = originalMatchRecordFindFirst;
+    prisma.matchSample.findMany = originalMatchSampleFindMany;
+    globalThis.fetch = originalFetch;
+    if (originalMinimumGames === undefined) {
+      delete process.env.RIOT_MIN_CHAMPION_GAMES;
+    } else {
+      process.env.RIOT_MIN_CHAMPION_GAMES = originalMinimumGames;
+    }
   }
 });
