@@ -98,16 +98,25 @@ model PlayerRankedEntry {
 }
 
 model MatchParticipant {
-  matchId     String
-  puuid       String
-  championId  Int
-  championKey String
-  role        GameRole
-  won         Boolean
-  kills       Int
-  deaths      Int
-  assists     Int
-  match       MatchRecord @relation(fields: [matchId], references: [matchId], onDelete: Cascade)
+  matchId          String
+  puuid            String
+  championId       Int
+  championKey      String
+  role             GameRole
+  won              Boolean
+  kills            Int
+  deaths           Int
+  assists          Int
+  // teamId 0 marca linhas coletadas antes dos dados de build (T-042a); o coletor as reaproveita.
+  teamId           Int         @default(0)
+  // Itens finais do inventário (sem o slot de visão e sem slots vazios).
+  items            Int[]       @default([])
+  keystoneId       Int?
+  primaryStyleId   Int?
+  secondaryStyleId Int?
+  summoner1Id      Int?
+  summoner2Id      Int?
+  match            MatchRecord @relation(fields: [matchId], references: [matchId], onDelete: Cascade)
 
   @@id([matchId, puuid])
   @@index([championId, role])
@@ -159,4 +168,40 @@ model ChampionBenchmark {
 
   @@id([platform, patch, eloBucket, championId, role, metric])
   @@index([platform, patch, eloBucket, championId, role])
+}
+
+// Estatísticas de build por campeão, função, patch e faixa de elo (T-042a/T-042).
+// kind: ITEM | BOOTS | CORE_ITEMS | RUNES | SPELLS. `key` identifica a combinação
+// (ex.: "3031-6672-3036") e `payload` guarda os ids para o cliente resolver nomes e ícones.
+model ChampionBuildStat {
+  platform   String
+  patch      String
+  eloBucket  EloBucket
+  championId Int
+  role       GameRole
+  kind       String
+  key        String
+  payload    Json
+  games      Int
+  wins       Int
+  computedAt DateTime  @default(now())
+
+  @@id([platform, patch, eloBucket, championId, role, kind, key])
+  @@index([platform, patch, eloBucket, championId, role, kind])
+}
+
+// Resultado de `championId` contra `opponentId` na mesma função (T-043).
+model ChampionMatchupStat {
+  platform   String
+  patch      String
+  eloBucket  EloBucket
+  championId Int
+  role       GameRole
+  opponentId Int
+  games      Int
+  wins       Int
+  computedAt DateTime  @default(now())
+
+  @@id([platform, patch, eloBucket, championId, role, opponentId])
+  @@index([platform, patch, eloBucket, role, opponentId])
 }
