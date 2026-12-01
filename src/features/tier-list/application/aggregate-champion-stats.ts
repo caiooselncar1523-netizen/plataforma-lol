@@ -9,6 +9,14 @@ export type AggregationParticipant = {
   kills: number;
   deaths: number;
   assists: number;
+  // Dados de build e confronto (T-042a/T-043); ausentes em partidas coletadas antes deles.
+  teamId?: number;
+  items?: readonly number[];
+  keystoneId?: number | null;
+  primaryStyleId?: number | null;
+  secondaryStyleId?: number | null;
+  summoner1Id?: number | null;
+  summoner2Id?: number | null;
 };
 
 export type AggregationMatch = {

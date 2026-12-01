@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 type SiteHeaderProps = {
-  active: "home" | "tier-list";
+  active: "home" | "tier-list" | "champions" | "matchup" | "builds";
   hideSearch?: boolean;
 };
 
@@ -99,6 +99,24 @@ export function SiteHeader({ active, hideSearch = false }: SiteHeaderProps) {
           >
             Tier List
           </a>
+          <a
+            className={`nav-link ${active === "champions" ? "nav-link-active" : ""}`}
+            href="/campeoes/"
+          >
+            Campeões
+          </a>
+          <a
+            className={`nav-link ${active === "matchup" ? "nav-link-active" : ""}`}
+            href="/matchup/"
+          >
+            Matchup
+          </a>
+          <a
+            className={`nav-link ${active === "builds" ? "nav-link-active" : ""}`}
+            href="/builds/"
+          >
+            Builds
+          </a>
           <a className="nav-link" href="/#busca">
             Jogadores
           </a>
@@ -140,6 +158,15 @@ export function SiteHeader({ active, hideSearch = false }: SiteHeaderProps) {
           </a>
           <a href="/tier-list" onClick={() => setMobileMenuOpen(false)}>
             Tier List {active === "tier-list" ? <span>ATUAL</span> : null}
+          </a>
+          <a href="/campeoes/" onClick={() => setMobileMenuOpen(false)}>
+            Campeões {active === "champions" ? <span>ATUAL</span> : null}
+          </a>
+          <a href="/matchup/" onClick={() => setMobileMenuOpen(false)}>
+            Matchup {active === "matchup" ? <span>ATUAL</span> : null}
+          </a>
+          <a href="/builds/" onClick={() => setMobileMenuOpen(false)}>
+            Builds {active === "builds" ? <span>ATUAL</span> : null}
           </a>
           <a href="/#busca" onClick={() => setMobileMenuOpen(false)}>
             Jogadores

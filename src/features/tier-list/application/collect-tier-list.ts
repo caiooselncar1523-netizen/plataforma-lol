@@ -1,5 +1,11 @@
 import { prisma } from "@/server/db/client";
 import { RiotApiClient } from "@/server/riot/client";
+import { getItemClassifier } from "@/server/riot/static-catalog";
+import {
+  extractBuildFields,
+  type RiotBuildParticipant,
+} from "../../champions/application/extract-build-fields";
+import type { ChampionInsightsOptions } from "../../champions/application/recompute-champion-insights";
 import type { ChampionRole } from "../domain/champion-entry";
 import { chooseRankedPlayers } from "./choose-ranked-players";
 import { recomputeTierListStats } from "./recompute-tier-list";
@@ -30,7 +36,7 @@ type MatchList = {
       deaths: number;
       assists: number;
       teamId: number;
-    }>;
+    } & RiotBuildParticipant>;
     teams: Array<{
       teamId: number;
       bans: Array<{ championId: number }>;
@@ -141,6 +147,7 @@ async function loadRankedPlayers(
 export async function collectTierList(): Promise<{
   playersSampled: number;
   matchesStored: number;
+  matchesBackfilled: number;
   statsComputed: number;
 }> {
   const riot = new RiotApiClient();
@@ -239,6 +246,7 @@ export async function collectTierList(): Promise<{
         kills: participant.kills,
         deaths: participant.deaths,
         assists: participant.assists,
+        ...extractBuildFields(participant),
       }));
     const storedParticipants = participants.flatMap((participant) =>
       participant.role
@@ -283,9 +291,47 @@ export async function collectTierList(): Promise<{
     matchesStored += 1;
   }
 
+  // Partidas coletadas antes dos dados de build (teamId 0) são reaproveitadas
+  // aqui, com um limite por execução para respeitar a taxa da Riot.
+  const backfillLimit = readPositiveInteger("RIOT_BACKFILL_MAX_MATCHES", 150, 1000);
+  const legacyMatches = await prisma.matchParticipant.findMany({
+    where: { matchId: { in: [...existingMatchIds] }, teamId: 0 },
+    distinct: ["matchId"],
+    select: { matchId: true },
+    take: backfillLimit,
+  });
+  let matchesBackfilled = 0;
+  for (const { matchId } of legacyMatches) {
+    const match = await riot.get<MatchList>(
+      `${regionRouting}/lol/match/v5/matches/${encodeURIComponent(matchId)}`,
+    );
+    await prisma.$transaction(
+      match.info.participants
+        .filter((participant) => participant.puuid)
+        .map((participant) =>
+          prisma.matchParticipant.updateMany({
+            where: { matchId, puuid: participant.puuid },
+            data: extractBuildFields(participant),
+          }),
+        ),
+    );
+    matchesBackfilled += 1;
+  }
+
+  let insights: ChampionInsightsOptions | undefined;
+  try {
+    insights = { classify: await getItemClassifier() };
+  } catch (error) {
+    console.error(
+      "Item catalog unavailable; build and matchup statistics were not recomputed.",
+      error,
+    );
+  }
   const statsComputed = await recomputeTierListStats(
     [...changedPatches],
     minimumGames,
+    undefined,
+    insights,
   );
   const sampledAt = new Date();
   await prisma.$transaction(
@@ -301,6 +347,7 @@ export async function collectTierList(): Promise<{
   return {
     playersSampled: selectedPlayers.length,
     matchesStored,
+    matchesBackfilled,
     statsComputed,
   };
 }

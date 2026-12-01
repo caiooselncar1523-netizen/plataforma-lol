@@ -10,6 +10,10 @@ import {
   type AggregatedChampionStat,
 } from "./aggregate-champion-stats";
 import type { ChampionRole } from "../domain/champion-entry";
+import {
+  recomputeCohortInsights,
+  type ChampionInsightsOptions,
+} from "../../champions/application/recompute-champion-insights";
 
 export type PersistedMatchSample = {
   eloBucket: EloBucket;
@@ -24,6 +28,13 @@ export type PersistedMatchSample = {
       kills: number;
       deaths: number;
       assists: number;
+      teamId?: number;
+      items?: readonly number[];
+      keystoneId?: number | null;
+      primaryStyleId?: number | null;
+      secondaryStyleId?: number | null;
+      summoner1Id?: number | null;
+      summoner2Id?: number | null;
     }>;
     bans: Array<{ championId: number }>;
   };
@@ -59,6 +70,23 @@ export function buildTierListCohorts(
         kills: participant.kills,
         deaths: participant.deaths,
         assists: participant.assists,
+        ...(participant.teamId !== undefined ? { teamId: participant.teamId } : {}),
+        ...(participant.items !== undefined ? { items: participant.items } : {}),
+        ...(participant.keystoneId !== undefined
+          ? { keystoneId: participant.keystoneId }
+          : {}),
+        ...(participant.primaryStyleId !== undefined
+          ? { primaryStyleId: participant.primaryStyleId }
+          : {}),
+        ...(participant.secondaryStyleId !== undefined
+          ? { secondaryStyleId: participant.secondaryStyleId }
+          : {}),
+        ...(participant.summoner1Id !== undefined
+          ? { summoner1Id: participant.summoner1Id }
+          : {}),
+        ...(participant.summoner2Id !== undefined
+          ? { summoner2Id: participant.summoner2Id }
+          : {}),
       })),
       bans: match.bans.map(({ championId }) => ({ championId })),
     };
@@ -119,6 +147,13 @@ const prismaRepository: TierListStatsRepository = {
           kills: participant.kills,
           deaths: participant.deaths,
           assists: participant.assists,
+          teamId: participant.teamId,
+          items: participant.items,
+          keystoneId: participant.keystoneId,
+          primaryStyleId: participant.primaryStyleId,
+          secondaryStyleId: participant.secondaryStyleId,
+          summoner1Id: participant.summoner1Id,
+          summoner2Id: participant.summoner2Id,
         })),
         bans: match.bans.map(({ championId }) => ({ championId })),
       },
@@ -147,6 +182,7 @@ export async function recomputeTierListStats(
   patches: readonly string[],
   minimumGames: number,
   repository: TierListStatsRepository = prismaRepository,
+  insights?: ChampionInsightsOptions,
 ): Promise<number> {
   if (patches.length === 0) return 0;
 
@@ -165,6 +201,14 @@ export async function recomputeTierListStats(
       stats,
     );
     statsComputed += stats.length;
+    if (insights) {
+      await recomputeCohortInsights(
+        patch,
+        eloBucket as EloBucket,
+        matches,
+        insights,
+      );
+    }
   }
 
   return statsComputed;

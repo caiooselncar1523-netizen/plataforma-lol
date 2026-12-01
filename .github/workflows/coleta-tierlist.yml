@@ -1,4 +1,4 @@
-# Coleta automática da tier list do Ahriademia.
+# Coleta automática das estatísticas de campeões do Ahriademia.
 #
 # Onde salvar no repositório:  .github/workflows/coleta-tierlist.yml
 #
@@ -8,9 +8,10 @@
 #
 # Variáveis opcionais (mesma tela, aba Variables). Se não existirem, valem os padrões abaixo:
 #   RIOT_COLLECTION_MAX_PLAYERS, RIOT_COLLECTION_MATCHES_PER_PLAYER,
-#   RIOT_REQUEST_INTERVAL_MS, RIOT_MIN_CHAMPION_GAMES
+#   RIOT_REQUEST_INTERVAL_MS, RIOT_MIN_CHAMPION_GAMES,
+#   RIOT_BACKFILL_MAX_MATCHES
 
-name: Coleta da tier list
+name: Coleta de dados de campeões
 
 on:
   schedule:
@@ -36,6 +37,7 @@ jobs:
       RIOT_COLLECTION_MAX_PLAYERS: ${{ vars.RIOT_COLLECTION_MAX_PLAYERS || '80' }}
       RIOT_COLLECTION_MATCHES_PER_PLAYER: ${{ vars.RIOT_COLLECTION_MATCHES_PER_PLAYER || '10' }}
       RIOT_MIN_CHAMPION_GAMES: ${{ vars.RIOT_MIN_CHAMPION_GAMES || '50' }}
+      RIOT_BACKFILL_MAX_MATCHES: ${{ vars.RIOT_BACKFILL_MAX_MATCHES || '150' }}
 
     steps:
       - name: Baixar o código
@@ -53,7 +55,7 @@ jobs:
       - name: Gerar o cliente do Prisma
         run: npx prisma generate
 
-      - name: Coletar jogadores e partidas (Riot)
+      - name: Coletar partidas e dados de campeões (Riot)
         run: npm run tierlist:collect
 
       - name: Agregar estatísticas e tiers

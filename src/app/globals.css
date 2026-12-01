@@ -2100,15 +2100,14 @@ select option {
 .home-top-portrait {
   position: relative;
   width: 100%;
-  aspect-ratio: 0.88;
+  aspect-ratio: 0.55;
   overflow: hidden;
   border: 1px solid #393940;
   background: #1b1b20;
 }
 
 .home-top-portrait img {
-  object-fit: cover;
-  object-position: center 22%;
+  object-fit: contain;
   filter: saturate(0.82);
 }
 

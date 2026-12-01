@@ -33,7 +33,8 @@ O planejamento e a arquitetura estão no
 - **Frontend e API:** Next.js, React, TypeScript e Tailwind CSS
 - **Worker:** processo Node.js/TypeScript separado, no mesmo repositório
 - **Banco e fila:** PostgreSQL, Prisma e pg-boss
-- **Cliente Riot:** cliente centralizado usado exclusivamente pelo worker em produção
+- **Cliente Riot:** cliente centralizado usado pelo coletor único; no ambiente
+  atual, o GitHub Actions executa os scripts de coleta em produção
 - **Texto das análises:** API de LLM chamada pelo worker após o cálculo das métricas
 - **Ambiente local:** Docker e Docker Compose
 - **Testes e qualidade:** Vitest, Playwright, ESLint e Prettier
@@ -47,8 +48,9 @@ as tarefas correspondentes do backlog.
 2. Seguir a ordem e as dependências do backlog.
 3. Manter chaves e integrações privilegiadas exclusivamente no servidor.
 4. Identificar jogadores internamente pelo PUUID e exibir o Riot ID na interface.
-5. Centralizar as chamadas à Riot em produção no worker e tratar limites,
-   `Retry-After`, novas tentativas e erros.
+5. Centralizar as chamadas à Riot em um único coletor de produção (atualmente o
+   workflow do GitHub Actions) e tratar limites, `Retry-After`, novas tentativas
+   e erros; não agendar uma coleta paralela pelo worker.
 6. Calcular métricas e diagnósticos com regras testáveis antes de solicitar explicações ao LLM.
 7. Manter textos em português do Brasil, com tom construtivo e sem humilhar o jogador.
 8. Respeitar as políticas da Riot e a LGPD.
@@ -70,6 +72,27 @@ A interface técnica inicial fica em `http://localhost:3000`; o endpoint
 a aplicação podem ser iniciados separadamente com `npm.cmd run dev:worker` e
 `npm.cmd run dev:web`. Nunca copie chaves reais para arquivos versionados; use o
 `.env` local baseado em `.env.example`.
+
+## Coleta de dados
+
+O workflow `coleta-tierlist.yml` mantém uma única coleta de partidas ranqueadas
+BR. As mesmas partidas alimentam a tier list, estatísticas de builds (itens
+finais, runas e feitiços) e confrontos diretos por função; não há coletores
+separados fazendo chamadas duplicadas à Riot. Partidas existentes que ainda não
+têm os novos campos de build podem ser atualizadas quando voltarem a aparecer
+nos históricos consultados, até o limite `RIOT_BACKFILL_MAX_MATCHES` por
+execução. A ordem de compra e a evolução de habilidades exigem dados de timeline
+e continuam sendo uma coleta futura, separada.
+
+No GitHub Actions, configure `RIOT_API_KEY` e `DATABASE_URL` em **Secrets**.
+`RIOT_BACKFILL_MAX_MATCHES` pode ser definido em **Variables**; o padrão é 150.
+`RIOT_MIN_BUILD_GAMES` (20) e `RIOT_MIN_MATCHUP_GAMES` (15) são limites de
+confiabilidade exibidos pela aplicação, não impedem a coleta ou persistência dos
+dados. Configure-os no ambiente da aplicação. Para os textos opcionais de IA,
+configure `ANTHROPIC_API_KEY`; `ANTHROPIC_MODEL` vazio usa o modelo padrão.
+`AI_VISITOR_LIMIT_PER_10_MIN` e `AI_DAILY_REQUEST_LIMIT` controlam o uso da IA
+por instância da aplicação. Todos esses parâmetros e seus valores locais estão
+em `.env.example`.
 
 ## Testes
 
