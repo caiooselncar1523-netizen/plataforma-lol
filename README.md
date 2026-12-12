@@ -81,8 +81,11 @@ finais, runas e feitiços) e confrontos diretos por função; não há coletores
 separados fazendo chamadas duplicadas à Riot. Partidas existentes que ainda não
 têm os novos campos de build podem ser atualizadas quando voltarem a aparecer
 nos históricos consultados, até o limite `RIOT_BACKFILL_MAX_MATCHES` por
-execução. A ordem de compra e a evolução de habilidades exigem dados de timeline
-e continuam sendo uma coleta futura, separada.
+execução. A própria coleta recalcula os patches afetados; não é necessário
+executar uma agregação completa de todos os patches logo depois. Para recalcular
+o histórico manualmente, use
+`npm.cmd run tierlist:aggregate`. A ordem de compra e a evolução de habilidades
+exigem dados de timeline e continuam sendo uma coleta futura, separada.
 
 No GitHub Actions, configure `RIOT_API_KEY` e `DATABASE_URL` em **Secrets**.
 `RIOT_BACKFILL_MAX_MATCHES` pode ser definido em **Variables**; o padrão é 150.
