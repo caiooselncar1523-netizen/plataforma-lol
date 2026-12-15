@@ -85,6 +85,12 @@ test("CT-04 filters the tier list and shows patch changes in both views", async 
     .toBe(true);
   await expect(page.getByText("Annie", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Garen", { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Ver perfil de Annie para Meio" }),
+  ).toHaveAttribute(
+    "href",
+    "/campeoes/Annie?funcao=mid&patch=16.23&elo=diamond",
+  );
 
   await page.getByRole("button", { name: "Comparar patch" }).click();
   await expect(
@@ -97,4 +103,10 @@ test("CT-04 filters the tier list and shows patch changes in both views", async 
     page.getByRole("columnheader", { name: "Variação" }),
   ).toBeVisible();
   await expect(page.getByText("↑ UP")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Annie/ }).first(),
+  ).toHaveAttribute(
+    "href",
+    "/campeoes/Annie?funcao=mid&patch=16.23&elo=diamond",
+  );
 });

@@ -113,6 +113,17 @@ function tierChangeSymbol(change: ChampionEntry["tierChange"]): string {
   return "—";
 }
 
+function championProfileHref(
+  entry: ChampionEntry,
+  patch: string,
+  elo: string,
+): string {
+  const params = new URLSearchParams({ funcao: entry.role.toLowerCase() });
+  if (patch) params.set("patch", patch);
+  if (elo !== "all") params.set("elo", elo);
+  return `/campeoes/${encodeURIComponent(entry.championId)}?${params.toString()}`;
+}
+
 function buildSearchText(entry: ChampionEntry): string {
   return normalizeText(`${entry.name} ${entry.englishName} ${entry.championId}`);
 }
@@ -346,6 +357,7 @@ function ChampionPortrait({
 
 function ChampionCard({
   entry,
+  profileHref,
   cardKey,
   active,
   dimmed,
@@ -361,6 +373,7 @@ function ChampionCard({
   onToggleFavorite,
 }: {
   entry: ChampionEntry;
+  profileHref: string;
   cardKey: string;
   active: boolean;
   dimmed: boolean;
@@ -391,11 +404,17 @@ function ChampionCard({
         aria-label={`${entry.name}, ${roleLabels[entry.role]}, tier ${entry.tier}, nota ${entry.score.toFixed(1)}`}
         aria-describedby={active ? `champion-detail-${entry.championId}` : undefined}
       >
-        <ChampionPortrait
-          entry={entry}
-          imageFailed={imageFailed}
-          onImageError={onImageError}
-        />
+        <a
+          className="champion-profile-image-link"
+          href={profileHref}
+          aria-label={`Ver perfil de ${entry.name} para ${roleLabels[entry.role]}`}
+        >
+          <ChampionPortrait
+            entry={entry}
+            imageFailed={imageFailed}
+            onImageError={onImageError}
+          />
+        </a>
         <span className="card-shade" />
         <span className="role-pin" aria-label={roleLabels[entry.role]} title={roleLabels[entry.role]}>
           <RoleIcon role={entry.role} />
@@ -415,7 +434,9 @@ function ChampionCard({
         ) : null}
         {entry.lowSample ? <span className="sample-dot" title="Amostra baixa">!</span> : null}
         <span className="card-caption">
-          <span className="card-name">{entry.name}</span>
+          <a className="card-name-link" href={profileHref}>
+            <span className="card-name">{entry.name}</span>
+          </a>
           <span className="card-score">{entry.score.toFixed(1).replace(".", ",")} <small>pts</small></span>
         </span>
       </div>
@@ -962,6 +983,7 @@ export default function TierListPage() {
                         <div className="card-anchor" data-champion-key={key} key={key}>
                           <ChampionCard
                             entry={entry}
+                            profileHref={championProfileHref(entry, patch, elo)}
                             cardKey={key}
                             active={activeKey === key}
                             dimmed={
@@ -1036,11 +1058,14 @@ export default function TierListPage() {
                         <tr key={key} className={normalizedSearch && !isMatch ? "table-row-dimmed" : ""}>
                           <td><span className="table-tier" style={{ "--tier-color": tierColors[entry.tier] } as CSSProperties}>{entry.tier}</span></td>
                           <td>
-                            <span className="table-champion-button">
+                            <a
+                              className="table-champion-button"
+                              href={championProfileHref(entry, patch, elo)}
+                            >
                               <span className="table-portrait"><ChampionPortrait entry={entry} imageFailed={imageFailures.has(entry.championId)} onImageError={() => handleImageError(entry.championId)} /></span>
                               <span>{entry.name}</span>
                               {entry.lowSample ? <span className="low-sample-label">AMOSTRA BAIXA</span> : null}
-                            </span>
+                            </a>
                           </td>
                           <td><span className="table-role"                           style={{ "--role-color": `var(--role-${entry.role.toLowerCase()})` } as CSSProperties}><RoleIcon role={entry.role} />{roleLabels[entry.role]}</span></td>
                           <td>{entry.score.toFixed(1).replace(".", ",")}</td>
