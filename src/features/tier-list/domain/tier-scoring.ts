@@ -8,6 +8,15 @@ export type TierScoreInput = {
   games: number;
 };
 
+const tierMinimumScores: Record<ChampionTier, number> = {
+  "S+": 90,
+  S: 80,
+  A: 65,
+  B: 50,
+  C: 35,
+  D: 0,
+};
+
 const metricWeights = {
   winRate: 0.5,
   pickRate: 0.2,
@@ -72,10 +81,16 @@ export function calculateTierScores(
 }
 
 export function tierFromScore(score: number): ChampionTier {
-  if (score >= 90) return "S+";
-  if (score >= 80) return "S";
-  if (score >= 65) return "A";
-  if (score >= 50) return "B";
-  if (score >= 35) return "C";
+  if (score >= tierMinimumScores["S+"]) return "S+";
+  if (score >= tierMinimumScores.S) return "S";
+  if (score >= tierMinimumScores.A) return "A";
+  if (score >= tierMinimumScores.B) return "B";
+  if (score >= tierMinimumScores.C) return "C";
   return "D";
+}
+
+export function tierScoreRequirement(tier: ChampionTier): string {
+  return tier === "D"
+    ? `<${tierMinimumScores.C} pts`
+    : `≥${tierMinimumScores[tier]} pts`;
 }

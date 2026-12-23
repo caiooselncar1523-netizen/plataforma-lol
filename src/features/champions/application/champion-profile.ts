@@ -51,6 +51,11 @@ export type RunePageDto = UsageDto & {
   primaryStyleId: number;
   secondaryStyleId: number;
 };
+export type DetailedRunePageDto = RunePageDto & {
+  primaryPerkIds: number[];
+  secondaryPerkIds: number[];
+  statPerkIds: number[];
+};
 export type SpellPairDto = UsageDto & { spellIds: [number, number] };
 
 export type BuildInsightsDto = {
@@ -61,6 +66,7 @@ export type BuildInsightsDto = {
   coresMostUsed: CoreBuildDto[];
   coresBestPerforming: CoreBuildDto[];
   runes: RunePageDto[];
+  runePages: DetailedRunePageDto[];
   spells: SpellPairDto[];
 };
 
@@ -198,6 +204,56 @@ export function buildInsightsFromRows(
         ? [{ keystoneId, primaryStyleId, secondaryStyleId, ...usage(row) }]
         : [];
     });
+  const runePageCounts = new Map<string, number>();
+  const selectedRuneKeys = new Set(
+    runes.map(
+      ({ keystoneId, primaryStyleId, secondaryStyleId }) =>
+        `${keystoneId}-${primaryStyleId}-${secondaryStyleId}`,
+    ),
+  );
+  const runePages = ofKind("RUNE_PAGE").flatMap((row) => {
+    const [base, primaryText, secondaryText, statText] = row.key.split("|");
+    if (
+      !base ||
+      !primaryText ||
+      !secondaryText ||
+      !statText ||
+      !selectedRuneKeys.has(base)
+    ) {
+      return [];
+    }
+    const count = runePageCounts.get(base) ?? 0;
+    if (count >= 3) return [];
+    const [keystoneId, primaryStyleId, secondaryStyleId] = parseIds(base);
+    const primaryPerkIds = primaryText.split(",").map(Number);
+    const secondaryPerkIds = secondaryText.split(",").map(Number);
+    const statPerkIds = statText.split(",").map(Number);
+    if (
+      !keystoneId ||
+      !primaryStyleId ||
+      !secondaryStyleId ||
+      primaryPerkIds.length !== 4 ||
+      secondaryPerkIds.length !== 2 ||
+      statPerkIds.length !== 3 ||
+      [...primaryPerkIds, ...secondaryPerkIds, ...statPerkIds].some(
+        (id) => !Number.isInteger(id) || id < 1,
+      )
+    ) {
+      return [];
+    }
+    runePageCounts.set(base, count + 1);
+    return [
+      {
+        keystoneId,
+        primaryStyleId,
+        secondaryStyleId,
+        primaryPerkIds,
+        secondaryPerkIds,
+        statPerkIds,
+        ...usage(row),
+      },
+    ];
+  });
   const spells = ofKind("SPELLS")
     .slice(0, limits.spells)
     .flatMap((row) => {
@@ -215,6 +271,7 @@ export function buildInsightsFromRows(
     coresMostUsed,
     coresBestPerforming,
     runes,
+    runePages,
     spells,
   };
 }

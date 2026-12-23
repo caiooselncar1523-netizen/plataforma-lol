@@ -167,7 +167,9 @@ test("sem benchmark suficiente não há nota nem conclusão forçada (CT-08)", (
     benchmarks: { cs10: bench(60, 10, 5) },
   });
   assert.equal(review.status, "insufficient-benchmarks");
-  if (review.status === "ready") return;
+  if (review.status !== "insufficient-benchmarks") {
+    assert.fail("A benchmark result should be insufficient when no metric has data.");
+  }
   assert.match(review.message, /Ahri na função Meio/);
   assert.equal("overall" in review, false);
 });

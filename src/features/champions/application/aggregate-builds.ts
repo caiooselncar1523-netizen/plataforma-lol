@@ -1,12 +1,26 @@
 import type { ChampionRole } from "../../tier-list/domain/champion-entry";
 import type { ItemClass } from "../domain/item-classification";
 
-export type BuildStatKind = "ITEM" | "BOOTS" | "CORE_ITEMS" | "RUNES" | "SPELLS";
+export type BuildStatKind =
+  | "ITEM"
+  | "BOOTS"
+  | "CORE_ITEMS"
+  | "RUNES"
+  | "RUNE_PAGE"
+  | "SPELLS";
 
 export type BuildPayload =
   | { itemId: number }
   | { itemIds: number[] }
   | { keystoneId: number; primaryStyleId: number; secondaryStyleId: number }
+  | {
+      keystoneId: number;
+      primaryStyleId: number;
+      secondaryStyleId: number;
+      primaryPerkIds: number[];
+      secondaryPerkIds: number[];
+      statPerkIds: number[];
+    }
   | { spellIds: [number, number] };
 
 export type BuildParticipant = {
@@ -17,6 +31,9 @@ export type BuildParticipant = {
   keystoneId?: number | null;
   primaryStyleId?: number | null;
   secondaryStyleId?: number | null;
+  primaryPerkIds?: readonly number[];
+  secondaryPerkIds?: readonly number[];
+  statPerkIds?: readonly number[];
   summoner1Id?: number | null;
   summoner2Id?: number | null;
 };
@@ -147,6 +164,31 @@ export function aggregateBuildStats(
           `${keystoneId}-${primaryStyleId}-${secondaryStyleId}`,
           { keystoneId, primaryStyleId, secondaryStyleId },
         );
+
+        const primaryPerkIds = participant.primaryPerkIds ?? [];
+        const secondaryPerkIds = participant.secondaryPerkIds ?? [];
+        const statPerkIds = participant.statPerkIds ?? [];
+        if (
+          primaryPerkIds.length === 4 &&
+          secondaryPerkIds.length === 2 &&
+          statPerkIds.length === 3 &&
+          primaryPerkIds[0] === keystoneId
+        ) {
+          const runePageKey = [
+            `${keystoneId}-${primaryStyleId}-${secondaryStyleId}`,
+            primaryPerkIds.join(","),
+            secondaryPerkIds.join(","),
+            statPerkIds.join(","),
+          ].join("|");
+          add(match, scoped, "RUNE_PAGE", runePageKey, {
+            keystoneId,
+            primaryStyleId,
+            secondaryStyleId,
+            primaryPerkIds: [...primaryPerkIds],
+            secondaryPerkIds: [...secondaryPerkIds],
+            statPerkIds: [...statPerkIds],
+          });
+        }
       }
 
       const { summoner1Id, summoner2Id } = participant;

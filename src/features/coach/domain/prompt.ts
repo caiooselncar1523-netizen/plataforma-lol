@@ -1,4 +1,4 @@
-export type CoachKind = "matchup" | "build-review" | "match-review";
+export type CoachKind = "matchup" | "build-review" | "match-review" | "game-plan";
 
 export type CoachPrompt = {
   system: string;
@@ -30,12 +30,21 @@ const kindRules: Record<CoachKind, string[]> = {
     "Fale de oportunidades de evolução, nunca de culpa: não diga que o jogador jogou mal nem aponte erros pessoais. Uma nota abaixo de 50 só significa que o valor ficou abaixo da média de partidas parecidas.",
     "Em **Onde evoluir**, sugira dois focos para observar nas próximas partidas, como hábitos de treino, sem prometer resultado e sem comentar objetivos ou mortes, que esta análise não avalia.",
   ],
+  "game-plan": [
+    "Blocos: **Leitura da composição**, **Rotas e confrontos**, **Focos possíveis**.",
+    "Em **Focos possíveis**, apresente exatamente as opções recebidas (duas ou três), cada uma com o motivo.",
+    "Não fale de objetivos, dragão, Arauto, Barão, ganks, tempo de habilidade, partida em andamento ou uso de habilidades específicas.",
+    "Cite apenas valores que aparecem nos fatos, exatamente como estão escritos. Não calcule nem arredonde números.",
+    "Isto é um plano para ler antes da partida: nunca fale como se estivesse acompanhando o jogo em andamento.",
+    "De preferência até 120 palavras.",
+  ],
 };
 
 const tasks: Record<CoachKind, string> = {
   matchup: "Explique o confronto abaixo para o jogador que vai enfrentá-lo.",
   "build-review": "Comente a build do jogador comparando-a com os padrões observados.",
   "match-review": "Explique o desempenho do jogador nesta partida em relação à média de partidas parecidas.",
+  "game-plan": "Escreva um plano de jogo rápido, para ser lido antes da partida, com base nos fatos abaixo.",
 };
 
 /** Monta o pedido ao modelo: regras fixas no system e só dados no user. */

@@ -55,6 +55,19 @@ jobs:
       - name: Gerar o cliente do Prisma
         run: npx prisma generate
 
+      - name: Verificar conexão com o PostgreSQL
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if npx prisma migrate status >/dev/null 2>&1; then
+              echo "PostgreSQL disponível."
+              exit 0
+            fi
+            echo "PostgreSQL indisponível (tentativa ${attempt}/5)."
+            sleep 10
+          done
+          echo "Não foi possível conectar ao PostgreSQL após 5 tentativas."
+          exit 1
+
       # Esta etapa já recalcula tiers, builds e confrontos nos patches afetados.
       - name: Coletar partidas e dados de campeões (Riot)
         run: npm run tierlist:collect

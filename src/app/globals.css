@@ -1002,6 +1002,13 @@ select option {
   cursor: pointer;
 }
 
+.tier-grade-wrap {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  gap: 6px;
+}
+
 .tier-grade {
   display: inline-block;
   min-width: 54px;
@@ -1012,6 +1019,13 @@ select option {
   letter-spacing: -0.04em;
   line-height: 1;
   text-shadow: 0 0 22px color-mix(in srgb, var(--tier-color) 45%, transparent);
+}
+
+.tier-score-requirement {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .tier-summary-copy {
@@ -1518,6 +1532,83 @@ select option {
   overflow-x: auto;
 }
 
+.tier-method {
+  margin: 10px 0 0;
+  border: 1px solid var(--border);
+  background: rgb(19 19 22 / 76%);
+}
+
+.tier-method summary {
+  padding: 12px 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tier-method-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 14px 12px;
+}
+
+.tier-method-grid div {
+  padding: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+}
+
+.tier-method-grid strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+  font-size: 11px;
+}
+
+.tier-method-grid p,
+.tier-method-warning {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tier-method-warning {
+  padding: 0 14px 12px;
+}
+
+.table-counter-link {
+  color: var(--brand-red-hover);
+  font-weight: 700;
+}
+
+.table-change {
+  display: table-cell;
+  color: var(--text-primary);
+}
+
+.table-change small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.detail-matchup-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--brand-red-hover);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+@media (max-width: 700px) {
+  .tier-method-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .champion-table {
   width: 100%;
   border-collapse: collapse;
@@ -1590,13 +1681,27 @@ select option {
 
 .table-portrait {
   position: relative;
+  display: inline-flex;
   width: 30px;
   height: 38px;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   border: 1px solid var(--border);
+  background: var(--surface-raised);
+}
+
+.table-portrait .champion-portrait {
+  z-index: 0;
+  object-position: center 18%;
 }
 
 .table-portrait .portrait-fallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
   font-size: 19px;
 }
 
@@ -2662,6 +2767,10 @@ select option {
   .tier-grade {
     min-width: 39px;
     font-size: 38px;
+  }
+
+  .tier-score-requirement {
+    font-size: 8px;
   }
 
   .tier-summary-copy {

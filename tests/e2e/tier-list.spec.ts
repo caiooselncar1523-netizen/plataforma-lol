@@ -85,6 +85,7 @@ test("CT-04 filters the tier list and shows patch changes in both views", async 
     .toBe(true);
   await expect(page.getByText("Annie", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Garen", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("≥65 pts", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Ver perfil de Annie para Meio" }),
   ).toHaveAttribute(
@@ -102,7 +103,10 @@ test("CT-04 filters the tier list and shows patch changes in both views", async 
   await expect(
     page.getByRole("columnheader", { name: "Variação" }),
   ).toBeVisible();
-  await expect(page.getByText("↑ UP")).toBeVisible();
+  await expect(page.getByText("KDA", { exact: true })).toBeVisible();
+  await expect(page.getByText("Role %", { exact: true })).toBeVisible();
+  await expect(page.locator(".table-portrait").first()).toBeVisible();
+  await expect(page.locator(".table-portrait img").first()).toBeVisible();
   await expect(
     page.getByRole("link", { name: /Annie/ }).first(),
   ).toHaveAttribute(

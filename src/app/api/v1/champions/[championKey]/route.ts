@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import type { EloBucket } from "@prisma/client";
 import { prisma } from "@/server/db/client";
-import { getChampionCatalog } from "@/server/riot/data-dragon";
+import { getChampionCatalog, getChampionDetails } from "@/server/riot/data-dragon";
 import { jsonResponse } from "@/server/http/json-response";
 import {
   buildInsightsFromRows,
@@ -82,9 +82,11 @@ export async function GET(
       englishName: champion.englishName,
       difficulty: champion.difficulty,
     };
+    const details = await getChampionDetails(champion.championKey);
     const emptyBody = {
       data: {
         champion: championMeta,
+        details,
         role: filters.role,
         availableRoles: [],
         stats: null,
@@ -135,6 +137,7 @@ export async function GET(
     const body = {
       data: {
         champion: championMeta,
+        details,
         role,
         availableRoles,
         stats: currentStat

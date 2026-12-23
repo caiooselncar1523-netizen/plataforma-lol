@@ -111,6 +111,27 @@ function patchFromVersion(version: string): string | null {
   return match ? `${match[1]}.${match[2]}` : null;
 }
 
+async function waitForDatabase(attempts = 5, delayMs = 10_000): Promise<void> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      return;
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts) {
+        console.warn(
+          `Database unavailable before tier-list collection (attempt ${attempt}/${attempts}). Retrying in ${delayMs / 1000}s.`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+      }
+    }
+  }
+  throw lastError instanceof Error
+    ? new Error(`Database unavailable after ${attempts} attempts: ${lastError.message}`)
+    : new Error(`Database unavailable after ${attempts} attempts.`);
+}
+
 async function loadRankedPlayers(
   riot: RiotApiClient,
 ): Promise<Map<EloBucket, string[]>> {
@@ -150,6 +171,7 @@ export async function collectTierList(): Promise<{
   matchesBackfilled: number;
   statsComputed: number;
 }> {
+  await waitForDatabase();
   const riot = new RiotApiClient();
   const maxPlayers = readPositiveInteger("RIOT_COLLECTION_MAX_PLAYERS", 40, 80);
   const matchesPerPlayer = readPositiveInteger(
@@ -295,7 +317,15 @@ export async function collectTierList(): Promise<{
   // aqui, com um limite por execução para respeitar a taxa da Riot.
   const backfillLimit = readPositiveInteger("RIOT_BACKFILL_MAX_MATCHES", 150, 1000);
   const legacyMatches = await prisma.matchParticipant.findMany({
-    where: { matchId: { in: [...existingMatchIds] }, teamId: 0 },
+    where: {
+      matchId: { in: [...existingMatchIds] },
+      OR: [
+        { teamId: 0 },
+        { primaryPerkIds: { isEmpty: true } },
+        { secondaryPerkIds: { isEmpty: true } },
+        { statPerkIds: { isEmpty: true } },
+      ],
+    },
     distinct: ["matchId"],
     select: { matchId: true },
     take: backfillLimit,

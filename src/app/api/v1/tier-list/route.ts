@@ -275,6 +275,42 @@ export async function GET(request: NextRequest): Promise<Response> {
           stat,
         ]),
     );
+    const matchupMinimumGames = (() => {
+      const value = Number(process.env.RIOT_MIN_MATCHUP_GAMES ?? 15);
+      return Number.isInteger(value) && value > 0 ? value : 15;
+    })();
+    const matchupRows = await prisma.championMatchupStat.findMany({
+      where: {
+        platform: "BR1",
+        patch,
+        eloBucket,
+        ...(roleFilter === "all" ? {} : { role: roleValues[roleFilter] }),
+        championId: { in: currentStats.map((stat) => stat.championId) },
+        games: { gte: matchupMinimumGames },
+      },
+      select: {
+        championId: true,
+        opponentId: true,
+        games: true,
+        wins: true,
+      },
+    });
+    const matchupCatalog = await getChampionCatalog();
+    const counterByChampion = new Map<number, (typeof matchupRows)[number]>();
+    for (const row of matchupRows) {
+      const current = counterByChampion.get(row.championId);
+      if (!current) {
+        counterByChampion.set(row.championId, row);
+        continue;
+      }
+      const rowWinRate = row.games > 0 ? row.wins / row.games : 1;
+      const currentWinRate = current.games > 0 ? current.wins / current.games : 1;
+      if (rowWinRate < currentWinRate || (
+        rowWinRate === currentWinRate && row.games > current.games
+      )) {
+        counterByChampion.set(row.championId, row);
+      }
+    }
 
     const data = currentStats.map((stat) => {
       const champion = championCatalog?.get(stat.championId);
@@ -286,6 +322,13 @@ export async function GET(request: NextRequest): Promise<Response> {
       const previous = previousByKey.get(
         `${stat.championId}:${stat.role}:${stat.eloBucket}`,
       );
+      const counter = counterByChampion.get(stat.championId);
+      const counterChampion = counter
+        ? matchupCatalog.get(counter.opponentId)
+        : undefined;
+      const counterWinRate = counter
+        ? Math.round((counter.wins / counter.games) * 10000) / 100
+        : undefined;
       const tierChange =
         previous === undefined || Math.abs(stat.score - previous.score) < 0.01
           ? previous === undefined
@@ -308,6 +351,10 @@ export async function GET(request: NextRequest): Promise<Response> {
         kda: stat.kda,
         games: stat.games,
         roleRate: stat.roleRate,
+        counterKey: counterChampion?.championKey,
+        counterName: counterChampion?.name,
+        counterGames: counter?.games,
+        counterWinRate,
         tierChange,
         difficulty: champion.difficulty,
       };

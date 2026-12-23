@@ -114,6 +114,10 @@ model MatchParticipant {
   keystoneId       Int?
   primaryStyleId   Int?
   secondaryStyleId Int?
+  // Match-V5 selections: primary includes the keystone; stat ids are offense, flex, defense.
+  primaryPerkIds   Int[]       @default([])
+  secondaryPerkIds Int[]       @default([])
+  statPerkIds      Int[]       @default([])
   summoner1Id      Int?
   summoner2Id      Int?
   match            MatchRecord @relation(fields: [matchId], references: [matchId], onDelete: Cascade)

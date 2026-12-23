@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 type SiteHeaderProps = {
-  active: "home" | "tier-list" | "champions" | "matchup" | "builds";
+  active: "home" | "tier-list" | "champions" | "matchup" | "builds" | "game-plan";
   hideSearch?: boolean;
 };
 
@@ -112,6 +112,12 @@ export function SiteHeader({ active, hideSearch = false }: SiteHeaderProps) {
             Matchup
           </a>
           <a
+            className={`nav-link ${active === "game-plan" ? "nav-link-active" : ""}`}
+            href="/plano-de-jogo/"
+          >
+            Plano de jogo
+          </a>
+          <a
             className={`nav-link ${active === "builds" ? "nav-link-active" : ""}`}
             href="/builds/"
           >
@@ -164,6 +170,9 @@ export function SiteHeader({ active, hideSearch = false }: SiteHeaderProps) {
           </a>
           <a href="/matchup/" onClick={() => setMobileMenuOpen(false)}>
             Matchup {active === "matchup" ? <span>ATUAL</span> : null}
+          </a>
+          <a href="/plano-de-jogo/" onClick={() => setMobileMenuOpen(false)}>
+            Plano de jogo {active === "game-plan" ? <span>ATUAL</span> : null}
           </a>
           <a href="/builds/" onClick={() => setMobileMenuOpen(false)}>
             Builds {active === "builds" ? <span>ATUAL</span> : null}

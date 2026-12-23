@@ -25,6 +25,10 @@ pós-jogo (métricas, benchmark e notas) existe como funções puras e testadas,
 ainda não está ligado à coleta da timeline nem a uma tela. O detalhe de cada
 tarefa está na seção 22.4 do documento de requisitos.
 
+O **Plano de jogo** em `/plano-de-jogo/` monta uma leitura pré-partida com as
+cinco posições dos dois times. Ele usa tags e notas do Data Dragon para estimar
+composição e confrontos já agregados no banco; não consulta partidas ao vivo.
+
 O planejamento e a arquitetura estão no
 [documento de requisitos](documentação/Documento%20de%20Requisitos%20%E2%80%93%20Plataforma%20de%20An%C3%A1lise%20de%20League%20of%20Legends%20%281%29.md).
 

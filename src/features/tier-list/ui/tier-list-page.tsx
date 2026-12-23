@@ -19,6 +19,7 @@ import {
   type ChampionRole,
   type ChampionTier,
 } from "../domain/champion-entry";
+import { tierScoreRequirement } from "../domain/tier-scoring";
 import { SiteFooter, SiteHeader } from "@/features/shared/ui/site-chrome";
 
 type ViewMode = "tiers" | "table";
@@ -122,6 +123,26 @@ function championProfileHref(
   if (patch) params.set("patch", patch);
   if (elo !== "all") params.set("elo", elo);
   return `/campeoes/${encodeURIComponent(entry.championId)}?${params.toString()}`;
+}
+
+function matchupHref(
+  entry: ChampionEntry,
+  patch: string,
+  elo: string,
+): string {
+  const params = new URLSearchParams({
+    campeao: entry.championId,
+    funcao: entry.role.toLowerCase(),
+  });
+  if (patch) params.set("patch", patch);
+  if (elo !== "all") params.set("elo", elo);
+  return `/matchup/?${params.toString()}`;
+}
+
+function formatSignedChange(value: number | undefined, suffix = ""): string {
+  if (value === undefined) return "—";
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+  return `${sign}${Math.abs(value).toFixed(2).replace(".", ",")}${suffix}`;
 }
 
 function buildSearchText(entry: ChampionEntry): string {
@@ -470,9 +491,13 @@ function formatPrecisePercent(value: number): string {
 function ChampionDetail({
   entry,
   className = "",
+  patch,
+  elo,
 }: {
   entry: ChampionEntry;
   className?: string;
+  patch: string;
+  elo: string;
 }) {
   return (
     <aside
@@ -506,14 +531,23 @@ function ChampionDetail({
         <div><span>Games:</span><strong>{formatCompactGames(entry.games)}</strong></div>
         <div><span>Role %:</span><strong>{formatPrecisePercent(entry.roleRate)}</strong></div>
         <div><span>Ban %:</span><strong>{formatPrecisePercent(entry.banRate)}</strong></div>
+        <div><span>Score:</span><strong>{formatSignedChange(entry.scoreChange, " pts")}</strong></div>
+        <div><span>Win rate:</span><strong>{formatSignedChange(entry.winRateChange, " p.p.")}</strong></div>
       </div>
+      <a className="detail-matchup-link" href={matchupHref(entry, patch, elo)}>
+        Ver confrontos desta função
+      </a>
       {entry.lowSample ? <p className="detail-sample-notice">Amostra baixa: interprete estas estatísticas com cautela.</p> : null}
     </aside>
   );
 }
 
-export default function TierListPage() {
-  const [role, setRole] = useState<"all" | ChampionRole>("all");
+export default function TierListPage({
+  initialRole = "all",
+}: {
+  initialRole?: "all" | ChampionRole;
+}) {
+  const [role, setRole] = useState<"all" | ChampionRole>(initialRole);
   const [patch, setPatch] = useState("");
   const [elo, setElo] = useState("all");
   const [region, setRegion] = useState<"br">("br");
@@ -556,7 +590,7 @@ export default function TierListPage() {
 
     const initialFilters = readInitialFilters();
     if (initialFilters) {
-      setRole(initialFilters.role);
+      setRole(initialFilters.role === "all" ? initialRole : initialFilters.role);
       setPatch(initialFilters.patch);
       setElo(initialFilters.elo);
       setRegion(initialFilters.region);
@@ -580,7 +614,7 @@ export default function TierListPage() {
     window.addEventListener("resize", handleResize);
     setMounted(true);
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  }, [initialRole]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -849,6 +883,28 @@ export default function TierListPage() {
           <span className="demo-patch-label">BR · {dataMeta?.patch ?? "—"}</span>
         </section>
 
+        <details className="tier-method">
+          <summary>Como a pontuação e os tiers são calculados</summary>
+          <div className="tier-method-grid">
+            <div>
+              <strong>Métricas</strong>
+              <p>Win rate 50% · Pick rate 20% · Ban rate 20% · KDA 10%</p>
+            </div>
+            <div>
+              <strong>Limites atuais</strong>
+              <p>S+ ≥ 90 · S ≥ 80 · A ≥ 65 · B ≥ 50 · C ≥ 35 · D &lt; 35</p>
+            </div>
+            <div>
+              <strong>Confiança</strong>
+              <p>O score se aproxima de 50 enquanto a amostra é pequena. O cálculo usa 100 jogos como prior.</p>
+            </div>
+          </div>
+          <p className="tier-method-warning">
+            Estes pesos e limites são hipóteses iniciais em teste. A pontuação é relativa à amostra
+            exibida e não é uma classificação oficial da Riot Games.
+          </p>
+        </details>
+
         <section className="patch-highlights" aria-label="Destaques do patch">
           <article className="highlight-card">
             <span className="highlight-icon highlight-climb"><Icon name="arrow" size={16} /></span>
@@ -967,7 +1023,10 @@ export default function TierListPage() {
                     })}
                     aria-expanded={!collapsed && tierEntries.length > 0}
                   >
-                    <span className="tier-grade" style={{ "--tier-color": tierColors[tier] } as CSSProperties}>{tier}</span>
+                    <span className="tier-grade-wrap">
+                      <span className="tier-grade" style={{ "--tier-color": tierColors[tier] } as CSSProperties}>{tier}</span>
+                      <small className="tier-score-requirement">{tierScoreRequirement(tier)}</small>
+                    </span>
                     <span className="tier-summary-copy">
                       <strong id={`tier-heading-${tier.replace("+", "plus")}`}>{tierEntries.length} {tierEntries.length === 1 ? "campeão" : "campeões"}</strong>
                       <span>{tierEntries.length ? tierLabels[tier] : "Nenhum campeão com estes filtros"}</span>
@@ -1007,7 +1066,7 @@ export default function TierListPage() {
                               onMouseEnter={handleDetailEnter}
                               onMouseLeave={handleCardLeave}
                             >
-                              <ChampionDetail entry={entry} />
+                              <ChampionDetail entry={entry} patch={patch} elo={elo} />
                             </div>
                           ) : null}
                         </div>
@@ -1046,6 +1105,9 @@ export default function TierListPage() {
                       <th scope="col"><button type="button" onClick={() => setSort("winRate")}>Win rate</button></th>
                       <th scope="col"><button type="button" onClick={() => setSort("pickRate")}>Pick rate</button></th>
                       <th scope="col"><button type="button" onClick={() => setSort("banRate")}>Ban rate</button></th>
+                      <th scope="col">KDA</th>
+                      <th scope="col">Role %</th>
+                      <th scope="col">Counter</th>
                       <th scope="col">Partidas</th>
                       {compare ? <th scope="col">Variação</th> : null}
                     </tr>
@@ -1072,11 +1134,29 @@ export default function TierListPage() {
                           <td>{formatPercent(entry.winRate)}</td>
                           <td>{formatPercent(entry.pickRate)}</td>
                           <td>{formatPercent(entry.banRate)}</td>
+                          <td>{entry.kda.toFixed(2).replace(".", ",")}</td>
+                          <td>{formatPrecisePercent(entry.roleRate)}</td>
+                          <td>
+                            {entry.counterKey ? (
+                              <a
+                                className="table-counter-link"
+                                href={matchupHref(entry, patch, elo)}
+                                title={`${entry.counterName} · ${formatPrecisePercent(entry.counterWinRate ?? 0)} WR em ${entry.counterGames?.toLocaleString("pt-BR") ?? "0"} partidas`}
+                              >
+                                {entry.counterName}
+                              </a>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
                           <td>{entry.games.toLocaleString("pt-BR")}</td>
                           {compare ? (
-                            <td title={tierChangeText(entry.tierChange)}>
-                              {tierChangeSymbol(entry.tierChange)}
-                              {entry.tierChange ? ` ${entry.tierChange}` : " N/D"}
+                            <td className="table-change">
+                              <span title={tierChangeText(entry.tierChange)}>
+                                {tierChangeSymbol(entry.tierChange)} {entry.tier ?? "—"}
+                              </span>
+                              <small>Score {formatSignedChange(entry.scoreChange, " pts")}</small>
+                              <small>Win {formatSignedChange(entry.winRateChange, " p.p.")}</small>
                             </td>
                           ) : null}
                         </tr>

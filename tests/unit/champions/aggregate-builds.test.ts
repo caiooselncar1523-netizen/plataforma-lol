@@ -88,6 +88,36 @@ test("agrega itens finais, botas, runas e feitiços com vitórias", () => {
   assert.deepEqual(spells?.payload, { spellIds: [4, 14] });
 });
 
+test("agrega a página completa de runas quando todas as seleções foram coletadas", () => {
+  const rows = aggregateBuildStats(
+    [
+      match("BR1_RUNES", true, [], {
+        keystoneId: 8112,
+        primaryStyleId: 8100,
+        secondaryStyleId: 8300,
+        primaryPerkIds: [8112, 8126, 8138, 8135],
+        secondaryPerkIds: [8304, 8345],
+        statPerkIds: [5008, 5008, 5011],
+      }),
+    ],
+    { classify },
+  );
+  const page = find(
+    rows,
+    "RUNE_PAGE",
+    "8112-8100-8300|8112,8126,8138,8135|8304,8345|5008,5008,5011",
+  );
+  assert.equal(page?.games, 1);
+  assert.deepEqual(page?.payload, {
+    keystoneId: 8112,
+    primaryStyleId: 8100,
+    secondaryStyleId: 8300,
+    primaryPerkIds: [8112, 8126, 8138, 8135],
+    secondaryPerkIds: [8304, 8345],
+    statPerkIds: [5008, 5008, 5011],
+  });
+});
+
 test("só guarda núcleos de itens que se repetem", () => {
   const rows = aggregateBuildStats(matches, { classify });
   const cores = rows.filter((row) => row.kind === "CORE_ITEMS");
@@ -122,6 +152,11 @@ test("classifyItem separa botas, itens completos e componentes", () => {
   const base = { tags: [], into: [], goldTotal: 3000, purchasable: true };
   assert.equal(classifyItem({ ...base, tags: ["Boots"], goldTotal: 1100 }), "BOOTS");
   assert.equal(
+    classifyItem({ ...base, tags: ["Boots"], into: [3007], goldTotal: 1100 }),
+    "BOOTS",
+    "botas concluídas continuam elegíveis mesmo que tenham um upgrade",
+  );
+  assert.equal(
     classifyItem({ ...base, tags: ["Boots"], into: [3006], goldTotal: 300 }),
     "OTHER",
   );
@@ -144,9 +179,23 @@ test("extractBuildFields lê itens, runas e feitiços da Match-v5", () => {
     summoner1Id: 4,
     summoner2Id: 14,
     perks: {
+      statPerks: { offense: 5008, flex: 5008, defense: 5011 },
       styles: [
-        { description: "subStyle", style: 8300, selections: [{ perk: 8304 }] },
-        { description: "primaryStyle", style: 8100, selections: [{ perk: 8112 }, { perk: 8126 }] },
+        {
+          description: "subStyle",
+          style: 8300,
+          selections: [{ perk: 8304 }, { perk: 8345 }],
+        },
+        {
+          description: "primaryStyle",
+          style: 8100,
+          selections: [
+            { perk: 8112 },
+            { perk: 8126 },
+            { perk: 8138 },
+            { perk: 8135 },
+          ],
+        },
       ],
     },
   });
@@ -156,6 +205,9 @@ test("extractBuildFields lê itens, runas e feitiços da Match-v5", () => {
     keystoneId: 8112,
     primaryStyleId: 8100,
     secondaryStyleId: 8300,
+    primaryPerkIds: [8112, 8126, 8138, 8135],
+    secondaryPerkIds: [8304, 8345],
+    statPerkIds: [5008, 5008, 5011],
     summoner1Id: 4,
     summoner2Id: 14,
   });
@@ -164,4 +216,7 @@ test("extractBuildFields lê itens, runas e feitiços da Match-v5", () => {
   assert.equal(empty.teamId, 0);
   assert.deepEqual(empty.items, []);
   assert.equal(empty.keystoneId, null);
+  assert.deepEqual(empty.primaryPerkIds, []);
+  assert.deepEqual(empty.secondaryPerkIds, []);
+  assert.deepEqual(empty.statPerkIds, []);
 });

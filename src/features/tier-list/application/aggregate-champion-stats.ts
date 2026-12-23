@@ -15,6 +15,9 @@ export type AggregationParticipant = {
   keystoneId?: number | null;
   primaryStyleId?: number | null;
   secondaryStyleId?: number | null;
+  primaryPerkIds?: readonly number[];
+  secondaryPerkIds?: readonly number[];
+  statPerkIds?: readonly number[];
   summoner1Id?: number | null;
   summoner2Id?: number | null;
 };

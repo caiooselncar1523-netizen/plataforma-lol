@@ -33,6 +33,9 @@ export type PersistedMatchSample = {
       keystoneId?: number | null;
       primaryStyleId?: number | null;
       secondaryStyleId?: number | null;
+      primaryPerkIds?: readonly number[];
+      secondaryPerkIds?: readonly number[];
+      statPerkIds?: readonly number[];
       summoner1Id?: number | null;
       summoner2Id?: number | null;
     }>;
@@ -80,6 +83,15 @@ export function buildTierListCohorts(
           : {}),
         ...(participant.secondaryStyleId !== undefined
           ? { secondaryStyleId: participant.secondaryStyleId }
+          : {}),
+        ...(participant.primaryPerkIds !== undefined
+          ? { primaryPerkIds: participant.primaryPerkIds }
+          : {}),
+        ...(participant.secondaryPerkIds !== undefined
+          ? { secondaryPerkIds: participant.secondaryPerkIds }
+          : {}),
+        ...(participant.statPerkIds !== undefined
+          ? { statPerkIds: participant.statPerkIds }
           : {}),
         ...(participant.summoner1Id !== undefined
           ? { summoner1Id: participant.summoner1Id }
@@ -152,6 +164,9 @@ const prismaRepository: TierListStatsRepository = {
           keystoneId: participant.keystoneId,
           primaryStyleId: participant.primaryStyleId,
           secondaryStyleId: participant.secondaryStyleId,
+          primaryPerkIds: participant.primaryPerkIds,
+          secondaryPerkIds: participant.secondaryPerkIds,
+          statPerkIds: participant.statPerkIds,
           summoner1Id: participant.summoner1Id,
           summoner2Id: participant.summoner2Id,
         })),

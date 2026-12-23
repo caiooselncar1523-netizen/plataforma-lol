@@ -66,6 +66,12 @@ test("buildInsightsFromRows calcula taxa de uso, confiabilidade e ordem", () => 
     row("CORE_ITEMS", "3031-3036-3094", 25, 20),
     row("CORE_ITEMS", "3031-3072-3094", 4, 4),
     row("RUNES", "8112-8100-8300", 55, 30),
+    row(
+      "RUNE_PAGE",
+      "8112-8100-8300|8112,8126,8138,8135|8304,8345|5008,5008,5011",
+      40,
+      22,
+    ),
   ];
   const insights = buildInsightsFromRows(rows, 20);
 
@@ -84,6 +90,19 @@ test("buildInsightsFromRows calcula taxa de uso, confiabilidade e ordem", () => 
     winRate: 54.55,
     usageRate: 55,
     // 55 partidas: acima do mínimo (20), mas abaixo de 3x o mínimo (60).
+    reliability: "low",
+  });
+  assert.deepEqual(insights.runePages[0], {
+    keystoneId: 8112,
+    primaryStyleId: 8100,
+    secondaryStyleId: 8300,
+    primaryPerkIds: [8112, 8126, 8138, 8135],
+    secondaryPerkIds: [8304, 8345],
+    statPerkIds: [5008, 5008, 5011],
+    games: 40,
+    wins: 22,
+    winRate: 55,
+    usageRate: 40,
     reliability: "low",
   });
   assert.deepEqual(insights.spells[0]?.spellIds, [4, 14]);
@@ -106,6 +125,7 @@ test("buildInsightsFromRows sem dados devolve amostra insuficiente e listas vazi
   assert.equal(insights.reliability, "insufficient");
   assert.deepEqual(insights.items, []);
   assert.deepEqual(insights.coresBestPerforming, []);
+  assert.deepEqual(insights.runePages, []);
 });
 
 test("matchupInsightsFromRows separa favoráveis, difíceis e amostra pequena", () => {

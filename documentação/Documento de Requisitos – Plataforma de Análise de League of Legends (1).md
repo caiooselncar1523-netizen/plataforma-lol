@@ -97,11 +97,13 @@ Legenda de prioridade: **D** = Deve, **DV** = Deveria, **P** = Poderia. A coluna
 | --- | --- | --- | --- |
 | RF-CP-01 | Página individual de cada campeão, acessível por link explícito na Tier List, com seletor de função e filtros de patch e elo; exibir win rate, pick rate, ban rate, KDA e número de partidas | D | 2 |
 | RF-CP-02 | Exibir builds mais usadas e de melhor desempenho por função, incluindo ordem de compra, itens principais e botas, sempre com número de partidas e tamanho da amostra | DV | 2 |
-| RF-CP-03 | Exibir combinações de runas e feitiços de invocador mais usadas por função, patch e elo | DV | 2 |
+| RF-CP-03 | Exibir as páginas completas de runas (seleções primárias e secundárias e fragmentos de atributos) e os feitiços mais usados por função, patch e elo, com tamanho da amostra | DV | 2 |
 | RF-CP-04 | Exibir a ordem de evolução das habilidades por nível, agregada de eventos de timeline e identificada com sua amostra | DV | 3 |
 | RF-CP-05 | Seletor de confronto para consultar campeões que enfrentam melhor o campeão escolhido, com função, patch, elo, partidas e win rate | DV | 3 |
 | RF-CP-06 | Exibir melhores duplas de rota inferior e sinergias de selva com partidas e resultados observados | P | 3 |
 | RF-CP-07 | Banco de dados de itens e de skins | P | 4 |
+
+Na página do campeão, os núcleos de três itens podem ser expandidos para consultar outros itens finais e botas populares na amostra da função e enviar uma opção ao montador. Esses complementos não são necessariamente usados junto com o núcleo selecionado e não representam uma ordem de compra; sequências confiáveis dependem dos eventos de timeline previstos em T-047/T-042c.
 
 ### 3.3 Módulo Busca e Perfil (PF)
 
@@ -665,7 +667,7 @@ A chave de produção pode demorar. Um produto público não pode rodar com a ch
 | T-039 | Maestria dos campeões | T-034 | P | Maestria exibida | ☐ |
 | T-040 | Botão de atualizar o perfil com intervalo mínimo entre atualizações | T-035 | P | CT-10 passa | ☐ |
 | T-041 | Detalhe da partida: 10 jogadores, itens, dano, ouro, visão e objetivos | T-037 | G | Tela de detalhe completa | ☐ |
-| T-042a | Persistir dados de build por participante (itens finais, runas e feitiços) com patch, função e faixa da amostra; preencher partidas antigas sem duplicar partidas | T-023, T-017 | M | Dados deduplicados salvos e validados em partidas novas e em backfill limitado | ◐ |
+| T-042a | Persistir dados de build por participante (itens finais, seleções completas de runas e fragmentos de atributos, e feitiços) com patch, função e faixa da amostra; preencher partidas antigas sem duplicar partidas | T-023, T-017 | M | Dados deduplicados salvos e validados em partidas novas e em backfill limitado | ◐ |
 | T-042 | Páginas de campeões: estatísticas por função, builds e runas filtráveis por patch/elo, quantidade de partidas e SEO; entrada por link explícito na Tier List | T-025, T-017, T-042a | G | CT-15 e CT-16 passam; dados insuficientes ficam claramente sinalizados | ◐ |
 | T-043 | Confrontos diretos e sinergias por função, patch e elo, com número de partidas e aviso quando a amostra for insuficiente | T-042 | M | Confrontos e sinergias conferidos em amostra e sem recomendações enganosas | ◐ |
 | T-044 | Painel administrativo básico (status da coleta, fila e erros) | T-023 | M | Painel mostra a saúde do sistema | ☐ |
@@ -1152,6 +1154,12 @@ As páginas individuais de campeões e confrontos foram implementadas, mas T-042
 
 A coleta compartilhada de dados de campeões foi ajustada em 21/11 e ampliada em 01/12: cada execução prioriza jogadores nunca coletados ou há mais tempo sem coleta, seleciona até 80 jogadores no workflow, consulta até 10 partidas ranqueadas por jogador, deduplica partidas e amostras de elo e grava o horário da amostra após processar. Os detalhes Match-V5 das partidas novas também persistem time, inventário final, runas e feitiços; assim, tier list, builds e confrontos diretos usam a mesma amostra, patch e faixa de elo. Partidas antigas podem ser atualizadas quando voltarem a aparecer nos históricos selecionados, até `RIOT_BACKFILL_MAX_MATCHES` por execução (padrão 150). A própria coleta recalcula esses dados nos patches afetados; o workflow não deve repetir imediatamente uma agregação histórica de todos os patches, pois isso duplica trabalho e pode esgotar o limite de execução. `npm run tierlist:aggregate` continua disponível para reprocessamento manual de todo o histórico. Se o catálogo de itens do Data Dragon estiver indisponível, a coleta registra o erro e mantém a agregação da tier list, mas não recalcula builds/confrontos. Os mínimos `RIOT_MIN_BUILD_GAMES` e `RIOT_MIN_MATCHUP_GAMES` afetam a indicação de confiabilidade na aplicação, não a ingestão dos dados. A ordem de compra e as habilidades continuam fora deste pipeline, pois exigem o endpoint de timeline da T-047. O aumento da amostra ainda depende dos limites da API Riot e da disponibilidade de partidas ranqueadas.
 
+**Adendo de 16/12/2026:** a página de campeão agora permite expandir uma combinação de runas para ver as seleções primárias, secundárias e os fragmentos de atributos, sem abrir o montador. A migração `20261216120000_full_rune_pages` adiciona os campos necessários no banco. Depois de aplicá-la e gerar novamente o Prisma Client, `npm run tierlist:collect` preenche esses campos por backfill limitado conforme as partidas reaparecem na coleta; páginas completas de partidas antigas surgem gradualmente. Para reclassificar as botas já agregadas com o classificador corrigido, execute `npm run tierlist:aggregate`.
+
+**Adendo de 18/12/2026:** a primeira etapa da atualização da página de campeão foi implementada sem depender de novas partidas. O Data Dragon fornece no perfil passiva, habilidades P/Q/W/E/R, descrição, recarga, custo, alcance, atributos base, tags, recurso e dicas oficiais em português. A página ganhou navegação por âncoras entre “Sobre”, “Builds e runas” e “Confrontos”, score e dificuldade no cabeçalho e metadados usando o nome localizado do campeão. Construção da seção de Estatísticas, campos extras de partida e timeline continuam separadas das tarefas desta etapa.
+
+**Adendo de 20/12/2026:** o Plano de jogo pré-partida foi iniciado em `/plano-de-jogo/`. A versão validada permite informar os dez campeões, calcula perfil estimado por tags/notas do Data Dragon, consulta os cinco confrontos diretos agregados e devolve parte determinística com alternativas condicionais. Não há migração de banco, consulta de Riot API pela web, dados ao vivo ou perfil de jogadores nesta etapa.
+
 ### 22.5 Histórico de revisões (continuação)
 
 | Versão | Data | Descrição |
@@ -1266,7 +1274,7 @@ Para cada combinação patch, elo e função, os campeões elegíveis são compa
 - Percentil do KDA: 10%.
 - Confiança amostral: aproxima o score de 50 enquanto a amostra é pequena, com `confiança = jogos / (jogos + 100)`. O score final é `50 + (scorePercentilPonderado - 50) × confiança`, arredondado a duas casas.
 
-Faixas iniciais: S+ ≥ 90; S ≥ 80; A ≥ 65; B ≥ 50; C ≥ 35; D < 35. Só entram no ranking combinações com pelo menos 50 jogos (ajustável por ambiente). Os pesos, faixas, prior de 100 jogos e mínimo de 50 são hipóteses iniciais explícitas e testadas, não uma calibração competitiva. Antes da publicação, comparar com uma amostra maior e revisar com métricas históricas; não reduzir o mínimo apenas para preencher a tela.
+Faixas iniciais: S+ ≥ 90; S ≥ 80; A ≥ 65; B ≥ 50; C ≥ 35; D < 35. A tela da tier list exibe o limite mínimo junto ao cabeçalho de cada tier. Só entram no ranking combinações com pelo menos 50 jogos (ajustável por ambiente). Os pesos, faixas, prior de 100 jogos e mínimo de 50 são hipóteses iniciais explícitas e testadas, não uma calibração competitiva. Antes da publicação, comparar com uma amostra maior e revisar com métricas históricas; não reduzir o mínimo apenas para preencher a tela.
 
 Pick rate usa as partidas da amostra em que o campeão/função apareceu divididas pelo total de partidas da amostra; ban rate usa partidas da amostra em que o campeão foi banido; Role % é a fração das partidas do campeão atribuída à função; KDA é a média por partida de `(abates + assistências) / max(mortes, 1)`.
 

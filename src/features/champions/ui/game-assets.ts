@@ -6,6 +6,9 @@ export const championIconUrl = (version: string, championKey: string) =>
 export const championLoadingArtUrl = (championKey: string) =>
   `${base}/img/champion/loading/${encodeURIComponent(championKey)}_0.jpg`;
 
+export const championSplashUrl = (championKey: string) =>
+  `${base}/img/champion/splash/${encodeURIComponent(championKey)}_0.jpg`;
+
 export const itemIconUrl = (version: string, itemId: number) =>
   `${base}/${version}/img/item/${itemId}.png`;
 

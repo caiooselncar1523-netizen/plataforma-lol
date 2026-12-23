@@ -5,7 +5,7 @@ import "./insights.css";
 
 export const metadata: Metadata = {
   title: "Ahriademia",
-  description: "Sua academia para evoluir no Rift.",
+  description: "Sua academia para evoluir no Rift. Tier list, builds e análise da rota brasileira.",
 };
 
 export default function RootLayout({

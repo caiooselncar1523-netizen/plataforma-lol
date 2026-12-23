@@ -10,11 +10,16 @@ export type ChampionEntry = {
   score: number;
   winRate: number;
   winRateChange?: number;
+  scoreChange?: number;
   pickRate: number;
   banRate: number;
   kda: number;
   games: number;
   roleRate: number;
+  counterKey?: string;
+  counterName?: string;
+  counterGames?: number;
+  counterWinRate?: number;
   tierChange?: "UP" | "DOWN" | "SAME";
   lowSample?: boolean;
   difficulty: number;

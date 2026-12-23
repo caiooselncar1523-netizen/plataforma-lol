@@ -14,6 +14,11 @@ export type RiotBuildParticipant = {
       style?: number;
       selections?: Array<{ perk?: number }>;
     }>;
+    statPerks?: {
+      defense?: number;
+      flex?: number;
+      offense?: number;
+    };
   };
 };
 
@@ -23,6 +28,9 @@ export type ExtractedBuildFields = {
   keystoneId: number | null;
   primaryStyleId: number | null;
   secondaryStyleId: number | null;
+  primaryPerkIds: number[];
+  secondaryPerkIds: number[];
+  statPerkIds: number[];
   summoner1Id: number | null;
   summoner2Id: number | null;
 };
@@ -51,13 +59,29 @@ export function extractBuildFields(
     styles.find((style) => style.description === "primaryStyle") ?? styles[0];
   const secondary =
     styles.find((style) => style.description === "subStyle") ?? styles[1];
+  const primaryPerkIds = (primary?.selections ?? [])
+    .map((selection) => positiveOrNull(selection.perk))
+    .filter((id): id is number => id !== null);
+  const secondaryPerkIds = (secondary?.selections ?? [])
+    .map((selection) => positiveOrNull(selection.perk))
+    .filter((id): id is number => id !== null);
+  const statPerkIds = [
+    participant.perks?.statPerks?.offense,
+    participant.perks?.statPerks?.flex,
+    participant.perks?.statPerks?.defense,
+  ]
+    .map(positiveOrNull)
+    .filter((id): id is number => id !== null);
 
   return {
     teamId: participant.teamId ?? 0,
     items,
-    keystoneId: positiveOrNull(primary?.selections?.[0]?.perk),
+    keystoneId: primaryPerkIds[0] ?? null,
     primaryStyleId: positiveOrNull(primary?.style),
     secondaryStyleId: positiveOrNull(secondary?.style),
+    primaryPerkIds,
+    secondaryPerkIds,
+    statPerkIds,
     summoner1Id: positiveOrNull(participant.summoner1Id),
     summoner2Id: positiveOrNull(participant.summoner2Id),
   };
