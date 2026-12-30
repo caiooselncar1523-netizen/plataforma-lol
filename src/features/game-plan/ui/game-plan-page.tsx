@@ -63,7 +63,7 @@ function teamWithoutKey(): Record<ChampionRole, string | null> {
   return { TOP: null, JUNGLE: null, MID: null, ADC: null, SUPPORT: null };
 }
 
-export default function GamePlanPage() {
+export default function GamePlanPage({ embedded = false }: { embedded?: boolean }) {
   const catalog = useCatalog();
   const [playerRole, setPlayerRole] = useState<ChampionRole>("JUNGLE");
   const [ally, setAlly] = useState(teamWithoutKey);
@@ -146,14 +146,14 @@ export default function GamePlanPage() {
     reliable: "Confiável",
   };
 
-  return (
-    <main className="ins-page">
-      <SiteHeader active="game-plan" />
-      <div className="ins-shell">
+  const content = (
+    <>
+      {!embedded ? (
         <PageIntro label="PLANO DE JOGO · PRÉ-PARTIDA" title="Monte a leitura antes da partida">
           Informe as cinco rotas dos dois times. O plano combina composição estimada e confrontos
           coletados; são pistas para decidir, não ordens de tempo real.
         </PageIntro>
+      ) : null}
 
         <section className="ins-card ins-controls" aria-label="Configuração do plano">
           <div className="ins-tabs" role="group" aria-label="Minha função">
@@ -327,8 +327,15 @@ export default function GamePlanPage() {
           Plano para ler antes da partida. Não é conselho em tempo real, e as sugestões são pistas,
           não ordens.
         </footer>
-        <SiteFooter />
-      </div>
+    </>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <main className="ins-page">
+      <SiteHeader active="matchup" />
+      <div className="ins-shell">{content}<SiteFooter /></div>
     </main>
   );
 }

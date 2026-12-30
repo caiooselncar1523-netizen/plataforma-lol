@@ -14,20 +14,28 @@ estão parcialmente implementados; staging/CI (T-018), monitoramento e backups
 (T-019) e a landing com páginas legais (T-020) ainda estão pendentes. Os status
 e critérios completos estão no backlog.
 
-Também estão implementadas, mas ainda sem validação com dados reais, as telas de
+Também estão implementadas, mas ainda sem validação completa com dados reais, as telas de
 **campeões** (`/campeoes`), **confrontos** (`/matchup`) e **builds salvas**
-(`/builds`, guardadas no navegador até existirem contas), além de uma camada de
-IA que explica confrontos e builds em português. A IA só escreve sobre números já
-calculados, descarta o texto se algum número não bater e volta a um texto sem IA
-se o provedor falhar. Para ativá-la, preencha `ANTHROPIC_API_KEY` no `.env`; sem
-ela o site funciona normalmente com o texto reserva. O motor de análise
-pós-jogo (métricas, benchmark e notas) existe como funções puras e testadas, mas
-ainda não está ligado à coleta da timeline nem a uma tela. O detalhe de cada
-tarefa está na seção 22.4 do documento de requisitos.
+(`/builds`, guardadas no navegador até existirem contas). O montador de builds
+agora filtra variantes especiais/Arena e itens duplicados do catálogo do Data Dragon.
 
-O **Plano de jogo** em `/plano-de-jogo/` monta uma leitura pré-partida com as
-cinco posições dos dois times. Ele usa tags e notas do Data Dragon para estimar
-composição e confrontos já agregados no banco; não consulta partidas ao vivo.
+A **parte de IA ainda não foi concluída**. O repositório contém experimentos técnicos
+de integração com LLM, mas eles não são considerados uma funcionalidade pronta do
+produto. A análise pós-jogo com IA, a explicação final das partidas e a experiência
+completa do treinador ainda não foram implementadas/validadas para uso. O motor de
+análise pós-jogo (métricas, benchmark e notas) existe como funções puras e testadas,
+mas ainda não está ligado à coleta da timeline nem a uma tela.
+
+O **Plano de jogo** agora fica como uma aba dentro de `/matchup/`, junto aos
+confrontos. O endereço antigo `/plano-de-jogo/` redireciona para a aba correta.
+Ele monta uma leitura pré-partida com as cinco posições dos dois times. Usa tags
+e notas do Data Dragon para estimar composição e confrontos já agregados no banco;
+não consulta partidas ao vivo.
+
+A coleta automática do GitHub Actions mantém uma única coleta de partidas BR.
+Ela alimenta tier list, builds, runas, feitiços e confrontos. A conexão com o
+PostgreSQL possui preflight e tentativas antes da coleta, mas a validade oficial
+dos dados reais ainda depende de amostras maiores e conferência manual.
 
 O planejamento e a arquitetura estão no
 [documento de requisitos](documentação/Documento%20de%20Requisitos%20%E2%80%93%20Plataforma%20de%20An%C3%A1lise%20de%20League%20of%20Legends%20%281%29.md).
@@ -39,7 +47,8 @@ O planejamento e a arquitetura estão no
 - **Banco e fila:** PostgreSQL, Prisma e pg-boss
 - **Cliente Riot:** cliente centralizado usado pelo coletor único; no ambiente
   atual, o GitHub Actions executa os scripts de coleta em produção
-- **Texto das análises:** API de LLM chamada pelo worker após o cálculo das métricas
+- **Texto das análises:** IA ainda não concluída; o projeto não depende dela para
+  os fluxos atuais
 - **Ambiente local:** Docker e Docker Compose
 - **Testes e qualidade:** Vitest, Playwright, ESLint e Prettier
 

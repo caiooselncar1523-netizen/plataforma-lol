@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import {
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -197,6 +198,7 @@ export function ChampionPicker({
   const baseId = useId();
   const listId = `${baseId}-list`;
   const containerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState(false);
   const [active, setActive] = useState(0);
@@ -207,15 +209,20 @@ export function ChampionPicker({
     if (!index) return [];
     const needle = normalizeText(query);
     const all = index.catalog.champions;
-    const filtered = needle
+    return needle
       ? all.filter((champion) =>
           normalizeText(`${champion.name} ${champion.englishName} ${champion.key}`).includes(
             needle,
           ),
         )
       : all;
-    return filtered.slice(0, 40);
   }, [index, query]);
+
+  useEffect(() => {
+    if (!editing) return;
+    const activeOption = listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    activeOption?.scrollIntoView({ block: "nearest" });
+  }, [active, editing, results]);
 
   const choose = (championKey: string | null) => {
     onChange(championKey);
@@ -300,7 +307,13 @@ export function ChampionPicker({
         ) : null}
       </div>
       {editing ? (
-        <ul className="ins-picker-list" id={listId} role="listbox" aria-label={label}>
+        <ul
+          className="ins-picker-list"
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          ref={listRef}
+        >
           {results.length === 0 ? (
             <li className="ins-picker-empty">Nenhum campeão encontrado.</li>
           ) : (

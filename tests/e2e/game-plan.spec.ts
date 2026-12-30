@@ -84,7 +84,8 @@ test("seleciona os dois times e gera um plano determinístico", async ({ page })
     });
   });
 
-  await page.goto("/plano-de-jogo/");
+  await page.goto("/matchup/?aba=plano");
+  await expect(page.getByRole("button", { name: "Plano de jogo", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { name: "Monte a leitura antes da partida" })).toBeVisible();
 
   const ally = [

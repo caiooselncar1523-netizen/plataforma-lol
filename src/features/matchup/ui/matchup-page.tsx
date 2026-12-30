@@ -31,6 +31,7 @@ import {
   type MatchupOption,
 } from "../domain/matchup-options";
 import { loadPool, maxPoolSize, savePool, togglePoolChampion } from "../domain/champion-pool";
+import GamePlanPage from "@/features/game-plan/ui/game-plan-page";
 
 type ChampionDto = { id: number; key: string; name: string; difficulty: number };
 type OptionDto = MatchupOption & { champion: ChampionDto };
@@ -99,6 +100,7 @@ export default function MatchupPage() {
   const catalog = useCatalog();
   const index = catalog.index;
 
+  const [mode, setMode] = useState<"matchup" | "game-plan">("matchup");
   const [role, setRole] = useState<ChampionRole>("MID");
   const [enemyKey, setEnemyKey] = useState<string | null>(null);
   const [championKey, setChampionKey] = useState<string | null>(null);
@@ -112,6 +114,7 @@ export default function MatchupPage() {
 
   useEffect(() => {
     const params = readSearchParams();
+    if (params.get("aba") === "plano") setMode("game-plan");
     const roleParam = params.get("funcao")?.toLowerCase();
     if (roleParam && roleBySlug[roleParam]) setRole(roleBySlug[roleParam]!);
     const enemy = params.get("inimigo");
@@ -132,12 +135,18 @@ export default function MatchupPage() {
     if (!ready) return;
 
     const shared = new URLSearchParams();
+    if (mode === "game-plan") shared.set("aba", "plano");
     shared.set("funcao", roleSlugByRole[role]);
     if (enemyKey) shared.set("inimigo", enemyKey);
     if (championKey) shared.set("campeao", championKey);
     if (elo !== "all") shared.set("elo", elo);
     if (patch) shared.set("patch", patch);
     replaceSearchParams(shared);
+
+    if (mode === "game-plan") {
+      setStatus("idle");
+      return;
+    }
 
     if (!enemyKey) {
       setStatus("idle");
@@ -163,7 +172,11 @@ export default function MatchupPage() {
         setStatus("error");
       });
     return () => controller.abort();
-  }, [ready, role, enemyKey, championKey, elo, patch, poolKey]);
+  }, [ready, mode, role, enemyKey, championKey, elo, patch, poolKey]);
+
+  const changeMode = (nextMode: "matchup" | "game-plan") => {
+    setMode(nextMode);
+  };
 
   const updatePool = (next: string[]) => {
     setPool(next);
@@ -198,10 +211,31 @@ export default function MatchupPage() {
     <main className="ins-page">
       <SiteHeader active="matchup" />
       <div className="ins-shell">
-        <PageIntro label="MATCHUP · BR" title="Escolha seu campeão pelo confronto">
-          Informe o campeão inimigo e a função. Mostramos quem costuma ir bem ou sofrer contra ele, com
-          o número de partidas por trás de cada resultado. São pistas para você decidir, não ordens.
-        </PageIntro>
+        <nav className="ins-section-nav ins-matchup-modes" aria-label="Ferramentas de Matchup">
+          <button
+            type="button"
+            className={mode === "matchup" ? "is-active" : ""}
+            aria-pressed={mode === "matchup"}
+            onClick={() => changeMode("matchup")}
+          >
+            Confrontos
+          </button>
+          <button
+            type="button"
+            className={mode === "game-plan" ? "is-active" : ""}
+            aria-pressed={mode === "game-plan"}
+            onClick={() => changeMode("game-plan")}
+          >
+            Plano de jogo
+          </button>
+        </nav>
+
+        {mode === "matchup" ? (
+          <>
+            <PageIntro label="MATCHUP · BR" title="Escolha seu campeão pelo confronto">
+              Informe o campeão inimigo e a função. Mostramos quem costuma ir bem ou sofrer contra ele, com
+              o número de partidas por trás de cada resultado. São pistas para você decidir, não ordens.
+            </PageIntro>
 
         <section className="ins-card ins-controls" aria-label="Seleção do confronto">
           <div className="ins-tabs" role="group" aria-label="Função">
@@ -429,6 +463,16 @@ export default function MatchupPage() {
             ) : null}
           </div>
         ) : null}
+          </>
+        ) : (
+          <>
+            <PageIntro label="PLANO DE JOGO · PRÉ-PARTIDA" title="Monte a leitura antes da partida">
+              Informe as cinco rotas dos dois times. O plano combina composição estimada e confrontos
+              coletados; são pistas para decidir, não ordens de tempo real.
+            </PageIntro>
+            <GamePlanPage embedded />
+          </>
+        )}
         <SiteFooter />
       </div>
     </main>

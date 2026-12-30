@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import GamePlanPage from "@/features/game-plan/ui/game-plan-page";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Plano de jogo pré-partida | Ahriademia",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function GamePlanRoute() {
-  return <GamePlanPage />;
+  redirect("/matchup/?aba=plano");
 }

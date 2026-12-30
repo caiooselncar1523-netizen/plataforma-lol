@@ -120,7 +120,7 @@
   padding: 18px clamp(14px, 2.4vw, 22px);
   border: 1px solid var(--border);
   background: var(--surface);
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  overflow: visible;
 }
 
 .ins-card h2,
@@ -683,6 +683,28 @@
   color: var(--text-primary);
 }
 
+.ins-section-nav button {
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ins-section-nav button:hover,
+.ins-section-nav button.is-active {
+  border-color: var(--brand-red-deep);
+  background: rgb(225 29 72 / 12%);
+  color: var(--text-primary);
+}
+
+.ins-matchup-modes {
+  margin: 0 0 18px;
+}
+
 .ins-game-plan-teams {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1235,6 +1257,10 @@
   min-width: 0;
 }
 
+.ins-picker:has(.ins-picker-list) {
+  z-index: 40;
+}
+
 .ins-picker-box {
   position: relative;
   display: flex;
@@ -1274,14 +1300,31 @@
   top: 100%;
   right: 0;
   left: 0;
-  max-height: 280px;
+  max-height: min(280px, calc(100vh - 180px));
   margin: 2px 0 0;
   padding: 4px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--surface-raised);
   border: 1px solid var(--border);
   background: var(--surface-raised);
   box-shadow: 0 14px 30px rgb(0 0 0 / 50%);
   list-style: none;
+}
+
+.ins-picker-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.ins-picker-list::-webkit-scrollbar-track {
+  background: var(--surface-raised);
+}
+
+.ins-picker-list::-webkit-scrollbar-thumb {
+  border: 2px solid var(--surface-raised);
+  background: var(--text-muted);
 }
 
 .ins-picker-option,

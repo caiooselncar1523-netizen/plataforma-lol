@@ -99,6 +99,28 @@ const summonersRiftMap = "11";
 const cacheDurationMs = 6 * 60 * 60 * 1000;
 let cached: { expiresAt: number; value: Promise<StaticCatalog> } | null = null;
 
+/**
+ * Variantes especiais do DDragon usam IDs de seis dígitos derivados do item-base,
+ * por exemplo 323003 -> 3003 e 667666 -> 6676. Elas podem aparecer como mapa 11,
+ * embora sejam variantes de Arena ou de outro modo.
+ */
+export function isArenaVariantItemId(
+  itemId: number,
+  knownIds: ReadonlySet<number>,
+): boolean {
+  const text = String(itemId);
+  if (text.length !== 6) return false;
+
+  const candidates = [
+    text.startsWith("32") || text.startsWith("66") ? text.slice(2) : "",
+    text.endsWith("66") ? text.slice(0, -2) : "",
+  ];
+  return candidates.some((candidate) => {
+    const baseId = Number(candidate);
+    return candidate !== "" && Number.isInteger(baseId) && knownIds.has(baseId);
+  });
+}
+
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) {
@@ -134,17 +156,25 @@ async function loadCatalog(): Promise<StaticCatalog> {
     }))
     .sort((left, right) => left.name.localeCompare(right.name, "pt-BR"));
 
+  const knownItemIds = new Set(
+    Object.keys(rawItems.data).map(Number).filter(Number.isInteger),
+  );
   const items: CatalogItem[] = [];
+  const itemKeys = new Set<string>();
   for (const [rawId, item] of Object.entries(rawItems.data)) {
     const id = Number(rawId);
     if (!Number.isInteger(id)) continue;
     if (!item.gold.purchasable || item.inStore === false) continue;
     if (item.maps && item.maps[summonersRiftMap] !== true) continue;
     if (item.requiredChampion || item.requiredAlly) continue;
+    if (isArenaVariantItemId(id, knownItemIds)) continue;
 
     const into = (item.into ?? []).map(Number).filter(Number.isInteger);
     const from = (item.from ?? []).map(Number).filter(Number.isInteger);
     const tags = item.tags ?? [];
+    const itemKey = `${item.name.trim().toLocaleLowerCase("pt-BR")}|${item.gold.total}`;
+    if (itemKeys.has(itemKey)) continue;
+    itemKeys.add(itemKey);
     items.push({
       id,
       name: item.name,

@@ -1,6 +1,6 @@
 # Documento de Requisitos de Software (DRS)
 
-**Projeto:** Ahriademia — Plataforma de Análise de League of Legends **Versão:** 3.2 **Data:** 01/12/2026 **Status:** Pipeline integrado de tier list, builds e confrontos em implementação; telas de campeões, confrontos e builds e camada de IA implementadas, ainda sem validação completa com dados reais
+**Projeto:** Ahriademia — Plataforma de Análise de League of Legends **Versão:** 3.3 **Data:** 30/12/2026 **Status:** Pipeline integrado de tier list, builds e confrontos em implementação; telas de campeões, confrontos, builds e Plano de jogo integrados ao Matchup, ainda sem validação completa com dados reais. A parte de IA não foi concluída.
 
 ---
 
@@ -1196,6 +1196,7 @@ A coleta compartilhada de dados de campeões foi ajustada em 21/11 e ampliada em
 | 3.0 | 21/11/2026 | Coletor passa a rotacionar jogadores por tempo desde a última amostra, reutilizar partidas persistidas e selecionar até 80 jogadores por execução automática |
 | 3.1 | 26/11/2026 | Telas de campeões, confrontos e builds salvas; camada de IA com validação de números e texto reserva; motor de análise pós-jogo em funções puras; status de T-042a, T-042, T-043, T-048, T-050, T-051, T-055 e T-056 passa a em andamento. Antecipação das tarefas de fases futuras feita a pedido explícito do desenvolvedor (seção 21.10, item 2); partida ao vivo, ranking próprio e marketplace seguem fora, pelos riscos da seção 20.6 |
 | 3.2 | 01/12/2026 | Documentado pipeline único de coleta e agregação de tier list, builds e confrontos; incluídos backfill limitado, limites de confiabilidade, configuração do workflow e novas variáveis de ambiente. Timelines continuam como coleta separada da T-047 |
+| 3.3 | 30/12/2026 | Atualização do estado real do projeto: o Plano de jogo passou a ser uma aba dentro do Matchup e `/plano-de-jogo/` redireciona para `/matchup/?aba=plano`; os seletores de campeões foram ajustados para exibir todos os resultados com rolagem; o catálogo de itens remove variantes especiais/Arena e duplicatas mantendo itens normais de seis dígitos que não derivam de outro item. A parte de IA não foi concluída: experimentos técnicos existentes no repositório não contam como funcionalidade pronta/validada. Perfil detalhado, histórico, timeline, benchmarks reais, tela de análise pós-jogo, contas e partida ao vivo continuam pendentes. |
 
 ---
 
